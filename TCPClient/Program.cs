@@ -7,7 +7,6 @@ namespace TCPClient
 {
     class Program
     {
-        // ---- Must match server key ----
         private const string EncryptionKey = "MySecretKey12345";
 
         static void Main(string[] args)
@@ -27,13 +26,13 @@ namespace TCPClient
                 TcpClient client = new TcpClient(serverIP, port);
                 NetworkStream stream = client.GetStream();
 
-                // --- Encrypt and send message ---
+                // Encrypt and send message
                 string encrypted = Encrypt(message);
                 byte[] data = Encoding.UTF8.GetBytes(encrypted);
                 stream.Write(data, 0, data.Length);
                 Console.WriteLine($"[Client] Sent (encrypted): {encrypted}");
 
-                // --- Receive responses ---
+                // Receive responses
                 Console.WriteLine("[Client] Waiting for server responses...\n");
                 StreamReader reader = new StreamReader(stream, Encoding.UTF8);
 
@@ -57,7 +56,7 @@ namespace TCPClient
             Console.ReadKey();
         }
 
-        // -------- Simple XOR Encryption --------
+        // XOR Encryption
         static string Encrypt(string text)
         {
             StringBuilder result = new StringBuilder();
@@ -68,7 +67,7 @@ namespace TCPClient
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(result.ToString()));
         }
 
-        // -------- Simple XOR Decryption --------
+        // XOR Decryption
         static string Decrypt(string encrypted)
         {
             string decoded = Encoding.UTF8.GetString(Convert.FromBase64String(encrypted));
