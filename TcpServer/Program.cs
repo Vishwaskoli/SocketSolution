@@ -10,10 +10,10 @@ namespace TCPServer
 {
     class Program
     {
-        // ---- Encryption Key (must match client) ----
+        // Encryption Key 
         private const string EncryptionKey = "MySecretKey12345";
 
-        // ---- The Data Collection ----
+        // The Data Collection
         private static Dictionary<string, Dictionary<string, int>> dataCollection =
             new Dictionary<string, Dictionary<string, int>>()
             {
@@ -49,16 +49,15 @@ namespace TCPServer
 
             try
             {
-                // --- Receive encrypted message from client ---
+                // Receive encrypted message from client
                 byte[] buffer = new byte[1024];
                 int bytesRead = stream.Read(buffer, 0, buffer.Length);
                 string encryptedMsg = Encoding.UTF8.GetString(buffer, 0, bytesRead);
 
-                // --- Decrypt the message ---
+                // Decrypt the message
                 string receivedString = Decrypt(encryptedMsg);
                 Console.WriteLine($"[Server] Received (decrypted): {receivedString}");
 
-                // --- Parse the string e.g. "SetA-Two" ---
                 string[] parts = receivedString.Split('-');
                 if (parts.Length != 2)
                 {
@@ -66,10 +65,10 @@ namespace TCPServer
                     return;
                 }
 
-                string setKey = parts[0];   // e.g. "SetA"
-                string itemKey = parts[1];  // e.g. "Two"
+                string setKey = parts[0];   
+                string itemKey = parts[1];  
 
-                // --- Look up in collection ---
+                // Look up in collection
                 if (dataCollection.ContainsKey(setKey) &&
                     dataCollection[setKey].ContainsKey(itemKey))
                 {
@@ -101,16 +100,16 @@ namespace TCPServer
             }
         }
 
-        // -------- Send encrypted message over stream --------
+        // Send encrypted message over stream
         static void SendEncrypted(NetworkStream stream, string message)
         {
             string encrypted = Encrypt(message);
-            byte[] data = Encoding.UTF8.GetBytes(encrypted + "\n"); // \n as delimiter
+            byte[] data = Encoding.UTF8.GetBytes(encrypted + "\n"); 
             stream.Write(data, 0, data.Length);
             stream.Flush();
         }
 
-        // -------- Simple XOR Encryption --------
+        // Simple XOR Encryption 
         static string Encrypt(string text)
         {
             StringBuilder result = new StringBuilder();
@@ -121,7 +120,7 @@ namespace TCPServer
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(result.ToString()));
         }
 
-        // -------- Simple XOR Decryption --------
+        // Simple XOR Decryption 
         static string Decrypt(string encrypted)
         {
             string decoded = Encoding.UTF8.GetString(Convert.FromBase64String(encrypted));
